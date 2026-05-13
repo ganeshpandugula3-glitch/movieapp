@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ganesh Movies App</title>
+    <style>
+        /* CSS - App Style */
+        body {
+            background-color: #121212;
+            color: white;
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+        }
+        header {
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #1f1f1f;
+        }
+        .search {
+            background-color: transparent;
+            border: 2px solid #242424;
+            border-radius: 50px;
+            padding: 0.5rem 1rem;
+            color: white;
+            font-size: 1rem;
+        }
+        main {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 20px;
+        }
+        .movie {
+            width: 250px;
+            margin: 1rem;
+            background-color: #1f1f1f;
+            box-shadow: 0 4px 5px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+        .movie img { width: 100%; }
+        .movie-info {
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .movie-info h3 { margin: 0; font-size: 1rem; }
+        .rating { background-color: #121212; padding: 5px; border-radius: 5px; color: orange; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h2>Ganesh Movies</h2>
+        <form id="form">
+            <input type="text" id="search" class="search" placeholder="Search Movie...">
+        </form>
+    </header>
+
+    <main id="main"></main>
+
+    <script>
+        // JavaScript - API Logic
+        const API_URL = 'https://api.themoviedb.org/3/discover/movie?sort_by=popularity.desc&api_key=3fd2be371624a51d48f4d788395303c0&page=1';
+        const IMG_PATH = 'https://image.tmdb.org/t/p/w1280';
+        const SEARCH_API = 'https://api.themoviedb.org/3/search/movie?api_key=3fd2be371624a51d48f4d788395303c0&query="';
+
+        const main = document.getElementById('main');
+        const form = document.getElementById('form');
+        const search = document.getElementById('search');
+
+        // Initial Movies Get
+        getMovies(API_URL);
+
+        async function getMovies(url) {
+            const res = await fetch(url);
+            const data = await res.json();
+            showMovies(data.results);
+        }
+
+        function showMovies(movies) {
+            main.innerHTML = '';
+            movies.forEach((movie) => {
+                const { title, poster_path, vote_average } = movie;
+                const movieEl = document.createElement('div');
+                movieEl.classList.add('movie');
+                movieEl.innerHTML = `
+                    <img src="${IMG_PATH + poster_path}" alt="${title}">
+                    <div class="movie-info">
+                        <h3>${title}</h3>
+                        <span class="rating">${vote_average}</span>
+                    </div>
+                `;
+                main.appendChild(movieEl);
+            });
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const searchTerm = search.value;
+            if(searchTerm && searchTerm !== '') {
+                getMovies(SEARCH_API + searchTerm);
+                search.value = '';
+            } else {
+                window.location.reload();
+            }
+        });
+    </script>
+</body>
+</html>
